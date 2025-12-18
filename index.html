@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preguntas y respuestas con una princesa</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0d1117;
+      color: #c9d1d9;
+      font-family: monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .terminal {
+      background: #161b22;
+      padding: 20px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 650px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .title {
+      margin: 0 0 15px 0;
+      font-size: 1.2rem;
+      text-align: center;
+      color: #f0f6fc;
+    }
+
+    .output {
+      white-space: pre-wrap;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-top: 1px solid #30363d;
+      padding: 10px 0 0;
+      color: #c9d1d9;
+      font-family: monospace;
+      font-size: 1rem;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="terminal">
+    <h1 class="title">Preguntas y respuestas con una princesa</h1>
+    <div id="output" class="output"></div>
+    <input id="input" type="text" placeholder="Escribe tu respuesta y pulsa Enter" autofocus />
+  </div>
+
+  <script>
+    const output = document.getElementById('output');
+    const input = document.getElementById('input');
+
+    // Normaliza texto: minúsculas y sin acentos/ñ
+    function normalize(text) {
+      return text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    const questions = [
+      {
+        question: 'Pregunta 1: ¿Quién es mi princesa?',
+        valid: ['yo', 'yoo', 'yooo'],
+        fail: 'Probá otra vez, vos sabés la respuesta'
+      },
+      {
+        question: 'Pregunta 2: ¿Cómo estás?',
+        valid: ['preciosa', 'hermosa', 'divina', 'bella', 'linda', 'guapa', 'increible'],
+        fail: 'No si está bien o mal, si no cómo se ve'
+      },
+      {
+        question: 'Pregunta 3: ¿Me extrañas?',
+        valid: ['si'],
+        fail: ':('
+      }
+    ];
+
+    let step = 0;
+
+    function showQuestion() {
+      output.textContent += questions[step].question + '\n> ';
+    }
+
+    output.textContent = 'Bienvenida.\n\n';
+    showQuestion();
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+
+      const raw = input.value.trim();
+      const value = normalize(raw);
+      output.textContent += raw + '\n';
+
+      if (questions[step].valid.includes(value)) {
+        step++;
+        if (step < questions.length) {
+          output.textContent += '\n';
+          showQuestion();
+        } else {
+          output.textContent += '\nYo no puedo dejar de pensar en lo hermoso de tu mirada, y en la sonrisa que espero haberte sacado';
+          input.disabled = true;
+        }
+      } else {
+        output.textContent += questions[step].fail + '\n\n';
+        showQuestion();
+      }
+
+      input.value = '';
+    });
+  </script>
+</body>
+</html>
